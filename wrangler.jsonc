@@ -29,7 +29,7 @@
       "head_sampling_rate": 1
     }
   },
-	"placement": { "mode": "smart" },
+	"placement": { "region": "aws:ap-northeast-2" },
 	"services": [
 		{
 			"binding": "WORKER_SELF_REFERENCE",
