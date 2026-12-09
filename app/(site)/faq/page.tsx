@@ -1,7 +1,7 @@
 import { getFaqs } from "@/lib/data/faqs";
 import { ChevronDown } from "lucide-react";
 
-export const revalidate = 3600; // 1시간
+export const revalidate = 86400; // 24시간
 
 export default async function FaqPage() {
   const faqs = await getFaqs();
