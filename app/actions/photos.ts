@@ -10,6 +10,10 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { revalidatePath } from "next/cache";
+import {
+  isAdminAuthenticated,
+  UNAUTHORIZED_RESULT,
+} from "@/lib/auth/require-admin";
 
 function slugifyFileName(name: string) {
   const dot = name.lastIndexOf(".");
@@ -29,6 +33,8 @@ export async function createUploadUrl(input: {
   fileName: string;
   contentType: string;
 }) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -52,6 +58,8 @@ export async function confirmPhotoUpload(input: {
   width: number;
   height: number;
 }) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("gallery_photos")
@@ -146,6 +154,8 @@ export async function deleteGalleryPhoto(
 export async function reorderPhotos(
   updates: { id: string; sortOrder: number }[],
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   const supabase = createAdminClient();
 
   const results = await Promise.all(

@@ -3,12 +3,18 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { revalidatePath } from "next/cache";
+import {
+  isAdminAuthenticated,
+  UNAUTHORIZED_RESULT,
+} from "@/lib/auth/require-admin";
 
 export async function createFaq(input: {
   question: string;
   answer: string;
   sortOrder: number;
 }) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -40,6 +46,8 @@ export async function updateFaq(
   id: string,
   input: { question: string; answer: string },
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -67,6 +75,8 @@ export async function updateFaq(
 }
 
 export async function deleteFaq(id: string) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -87,6 +97,8 @@ export async function deleteFaq(id: string) {
 export async function reorderFaqs(
   updates: { id: string; sortOrder: number }[],
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,

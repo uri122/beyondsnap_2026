@@ -6,8 +6,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { UPLOAD_CACHE_CONTROL } from "@/lib/r2/constants";
 import { revalidatePath } from "next/cache";
+import {
+  isAdminAuthenticated,
+  UNAUTHORIZED_RESULT,
+} from "@/lib/auth/require-admin";
+
+const ALLOWED_SETTING_KEYS = ["hero_image_url"];
 
 export async function uploadSiteImage(formData: FormData) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false,
@@ -21,6 +29,10 @@ export async function uploadSiteImage(formData: FormData) {
 
   if (!file || !settingKey) {
     return { success: false, error: "파일 또는 설정 키가 없습니다." };
+  }
+
+  if (!ALLOWED_SETTING_KEYS.includes(settingKey)) {
+    return { success: false, error: "허용되지 않는 설정 키입니다." };
   }
 
   const key = `site/${settingKey}-${Date.now()}-${file.name}`;

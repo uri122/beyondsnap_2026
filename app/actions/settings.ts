@@ -3,10 +3,16 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { revalidatePath } from "next/cache";
+import {
+  isAdminAuthenticated,
+  UNAUTHORIZED_RESULT,
+} from "@/lib/auth/require-admin";
 
 export async function updateSiteSettings(
   rows: { key: string; value: string }[],
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,

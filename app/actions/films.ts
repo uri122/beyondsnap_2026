@@ -10,6 +10,10 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { revalidatePath } from "next/cache";
+import {
+  isAdminAuthenticated,
+  UNAUTHORIZED_RESULT,
+} from "@/lib/auth/require-admin";
 
 function slugifyFileName(name: string) {
   const dot = name.lastIndexOf(".");
@@ -33,6 +37,8 @@ export async function createFilmThumbnailUploadUrl(input: {
   fileName: string;
   contentType: string;
 }) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -52,6 +58,8 @@ export async function createFilm(input: {
   thumbnailUrl: string;
   published: boolean;
 }) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -111,6 +119,8 @@ export async function updateFilm(
     published: boolean;
   },
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!input.venue.trim())
     return { success: false as const, error: "예식장명은 필수예요." };
   if (!input.videoUrl.trim())
@@ -154,6 +164,8 @@ export async function deleteFilm(id: string, thumbnailUrl: string) {
 export async function reorderFilms(
   updates: { id: string; sortOrder: number }[],
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   const supabase = createAdminClient();
   const results = await Promise.all(
     updates.map((u) =>

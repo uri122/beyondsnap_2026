@@ -4,6 +4,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { revalidatePath } from "next/cache";
 import type { CeremonyCategory, SnapType, Database } from "@/types/database";
+import {
+  isAdminAuthenticated,
+  UNAUTHORIZED_RESULT,
+} from "@/lib/auth/require-admin";
 
 type GalleryUpdate = Database["public"]["Tables"]["galleries"]["Update"];
 
@@ -22,6 +26,8 @@ export async function createGallery(input: {
   venueType?: CeremonyCategory; // dslr일 때만 필수
   published: boolean;
 }) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!isSupabaseConfigured) {
     return {
       success: false as const,
@@ -77,6 +83,8 @@ export async function createGallery(input: {
 }
 
 export async function setCoverImage(galleryId: string, imageUrl: string) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   const supabase = createAdminClient();
   const { error } = await supabase
     .from("galleries")
@@ -96,6 +104,8 @@ export async function setCoverImage(galleryId: string, imageUrl: string) {
 export async function reorderGalleries(
   updates: { id: string; sortOrder: number }[],
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   const supabase = createAdminClient();
 
   const results = await Promise.all(
@@ -129,6 +139,8 @@ export async function updateGallery(
     published: boolean;
   },
 ) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   if (!input.venue.trim()) {
     return { success: false as const, error: "예식장명은 필수예요." };
   }
@@ -176,6 +188,8 @@ export async function updateGallery(
 }
 
 export async function deleteGallery(galleryId: string) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
   const supabase = createAdminClient();
 
   const { data: photos } = await supabase
