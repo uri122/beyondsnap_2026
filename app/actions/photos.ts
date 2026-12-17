@@ -87,13 +87,25 @@ export async function confirmPhotoUpload(input: {
 
 // 사진 삭제: R2의 원본+썸네일 오브젝트, DB row를 함께 삭제
 // 지운 사진이 현재 커버였다면, 남은 사진 중 정렬상 가장 앞선 사진으로 커버를 자동 교체
-export async function deleteGalleryPhoto(
-  galleryId: string,
-  photoId: string,
-  imageUrl: string,
-  thumbnailUrl: string | null,
-) {
-  const keysToDelete = [imageUrl, thumbnailUrl]
+export async function deleteGalleryPhoto(galleryId: string, photoId: string) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
+  const supabase = createAdminClient();
+
+  // R2 키는 클라이언트가 보낸 값이 아니라 DB에 저장된 값으로만 구합니다.
+  // gallery_id까지 함께 걸어서 다른 갤러리의 사진을 지우는 요청도 막습니다.
+  const { data: photo } = await supabase
+    .from("gallery_photos")
+    .select("image_url, thumbnail_url")
+    .eq("id", photoId)
+    .eq("gallery_id", galleryId)
+    .maybeSingle();
+
+  if (!photo) {
+    return { success: false as const, error: "사진을 찾을 수 없어요." };
+  }
+
+  const keysToDelete = [photo.image_url, photo.thumbnail_url]
     .filter((url): url is string => Boolean(url))
     .map((url) => url.replace(`${R2_PUBLIC_URL}/`, ""));
 
@@ -106,13 +118,11 @@ export async function deleteGalleryPhoto(
     );
   }
 
-  const supabase = createAdminClient();
-
   const { error } = await supabase
     .from("gallery_photos")
     .delete()
     .eq("id", photoId);
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false as const, error: error.message };
 
   const { data: gallery } = await supabase
     .from("galleries")
@@ -120,7 +130,7 @@ export async function deleteGalleryPhoto(
     .eq("id", galleryId)
     .maybeSingle();
 
-  const coverCandidate = thumbnailUrl ?? imageUrl;
+  const coverCandidate = photo.thumbnail_url ?? photo.image_url;
   const wasCover = gallery?.cover_image_url === coverCandidate;
 
   if (wasCover) {
@@ -147,7 +157,7 @@ export async function deleteGalleryPhoto(
   revalidatePath("/ceremony/[slug]", "page");
   revalidatePath("/iphonesnap/[slug]", "page");
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
 // 사진 순서 재배치 (드래그 정렬 후 일괄 반영)

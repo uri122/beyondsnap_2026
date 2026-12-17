@@ -145,12 +145,7 @@ export function PhotoGrid({
 
   async function handleDelete(photo: GalleryPhoto) {
     setBusyId(photo.id);
-    const result = await deleteGalleryPhoto(
-      galleryId,
-      photo.id,
-      photo.image_url,
-      photo.thumbnail_url,
-    );
+    const result = await deleteGalleryPhoto(galleryId, photo.id);
     setBusyId(null);
     if (!result.success) {
       alert(result.error ?? "삭제에 실패했어요.");

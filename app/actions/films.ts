@@ -145,15 +145,27 @@ export async function updateFilm(
   return { success: true as const };
 }
 
-export async function deleteFilm(id: string, thumbnailUrl: string) {
-  const key = thumbnailUrl.replace(`${R2_PUBLIC_URL}/`, "");
+export async function deleteFilm(id: string) {
+  if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
+  const supabase = createAdminClient();
+
+  const { data: film } = await supabase
+    .from("films")
+    .select("thumbnail_url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!film) {
+    return { success: false as const, error: "영상을 찾을 수 없어요." };
+  }
+
+  const key = film.thumbnail_url.replace(`${R2_PUBLIC_URL}/`, "");
   await r2Client.send(
     new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key }),
   );
 
-  const supabase = createAdminClient();
   const { error } = await supabase.from("films").delete().eq("id", id);
-
   if (error) return { success: false as const, error: error.message };
 
   revalidatePath("/films");

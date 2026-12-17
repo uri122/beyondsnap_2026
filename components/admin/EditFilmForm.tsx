@@ -94,7 +94,7 @@ export function EditFilmForm({ film }: { film: Film }) {
       return;
     }
     setDeleting(true);
-    const result = await deleteFilm(film.id, film.thumbnail_url);
+    const result = await deleteFilm(film.id);
     setDeleting(false);
 
     if (!result.success) {
