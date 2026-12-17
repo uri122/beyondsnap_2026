@@ -14,6 +14,7 @@ import {
   isAdminAuthenticated,
   UNAUTHORIZED_RESULT,
 } from "@/lib/auth/require-admin";
+import { ALLOWED_UPLOAD_CONTENT_TYPES } from "@/lib/upload-config";
 
 function slugifyFileName(name: string) {
   const dot = name.lastIndexOf(".");
@@ -34,6 +35,13 @@ export async function createUploadUrl(input: {
   contentType: string;
 }) {
   if (!(await isAdminAuthenticated())) return UNAUTHORIZED_RESULT;
+
+  if (!ALLOWED_UPLOAD_CONTENT_TYPES.includes(input.contentType)) {
+    return {
+      success: false as const,
+      error: "지원하지 않는 이미지 형식이에요.",
+    };
+  }
 
   if (!isSupabaseConfigured) {
     return {

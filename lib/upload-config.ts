@@ -10,3 +10,11 @@ export const GALLERY_PHOTO_UPLOAD_HINT =
 export const GALLERY_THUMBNAIL_ASPECT = 2 / 3;
 export const GALLERY_THUMBNAIL_WIDTH = 960;
 export const GALLERY_THUMBNAIL_QUALITY = 0.82;
+
+// presigned 업로드 URL 발급 시 허용하는 contentType (서버에서 검사)
+export const ALLOWED_UPLOAD_CONTENT_TYPES: readonly string[] = [
+  "image/webp",
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+];

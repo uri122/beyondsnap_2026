@@ -10,6 +10,7 @@ import {
   isAdminAuthenticated,
   UNAUTHORIZED_RESULT,
 } from "@/lib/auth/require-admin";
+import { ALLOWED_UPLOAD_CONTENT_TYPES } from "@/lib/upload-config";
 
 const ALLOWED_SETTING_KEYS = ["hero_image_url"];
 
@@ -33,6 +34,10 @@ export async function uploadSiteImage(formData: FormData) {
 
   if (!ALLOWED_SETTING_KEYS.includes(settingKey)) {
     return { success: false, error: "허용되지 않는 설정 키입니다." };
+  }
+
+  if (!ALLOWED_UPLOAD_CONTENT_TYPES.includes(file.type)) {
+    return { success: false, error: "지원하지 않는 이미지 형식이에요." };
   }
 
   const key = `site/${settingKey}-${Date.now()}-${file.name}`;
