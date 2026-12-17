@@ -3,6 +3,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { Film } from "@/types/database";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 
 export async function getPublishedFilms(): Promise<Film[]> {
   if (!isSupabaseConfigured) return [];
@@ -16,6 +17,7 @@ export async function getPublishedFilms(): Promise<Film[]> {
 }
 
 export async function getAllFilms(): Promise<Film[]> {
+  await requireAdminPage();
   if (!isSupabaseConfigured) return [];
   const supabase = createAdminClient();
   const { data } = await supabase
@@ -26,6 +28,7 @@ export async function getAllFilms(): Promise<Film[]> {
 }
 
 export async function getFilmById(id: string): Promise<Film | null> {
+  await requireAdminPage();
   if (!isSupabaseConfigured) return null;
   const supabase = createAdminClient();
   const { data } = await supabase

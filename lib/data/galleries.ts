@@ -8,6 +8,7 @@ import type {
   SnapType,
   CeremonyCategory,
 } from "@/types/database";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 
 export async function getPublishedGalleries(
   snapType: SnapType = "dslr",
@@ -28,6 +29,7 @@ export async function getPublishedGalleries(
 export async function getAllGalleries(
   snapType: SnapType = "dslr",
 ): Promise<Gallery[]> {
+  await requireAdminPage();
   if (!isSupabaseConfigured) return [];
 
   const supabase = createAdminClient();
@@ -91,6 +93,7 @@ export async function getGalleryBySlug(slug: string): Promise<Gallery | null> {
 }
 
 export async function getGalleryById(id: string): Promise<Gallery | null> {
+  await requireAdminPage();
   if (!isSupabaseConfigured) return null;
 
   const supabase = createAdminClient();
